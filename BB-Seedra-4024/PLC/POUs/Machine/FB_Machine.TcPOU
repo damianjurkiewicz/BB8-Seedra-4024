@@ -604,11 +604,16 @@ END_VAR
                         // ----------------------
                         
                         StateTasksComplete := TRUE;
+                        SequenceState := 20;
                     ELSE
-                        // Kopiowanie się nie udało 
+                        // File copy failed
                         THIS^.ChangeState(E_PMLCommand.ePMLCommand_Abort);
+                        SequenceState := 20;
                     END_IF
                 END_IF
+
+            20:
+                // Copy finished; wait for PackML transition (submodules ready or Abort)
         END_CASE
 
     E_PMLUnitMode.ePMLUnitMode_Maintenance, E_PMLUnitMode.ePMLUnitMode_Manual:

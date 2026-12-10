@@ -29,7 +29,8 @@ CASE nBuildStep OF
         _Done := FALSE;
         _Error := FALSE;
         
-        // Rozpoczęcie kopiowania z pendrive'a (Hard Disk2) na dysk PLC
+        // Start copying from USB (Hard Disk2) to PLC storage
+        fbFileCopy(bExecute := FALSE);
         fbFileCopy(
             sSrcPathName  := sUsbPath,
             sDestPathName := sPlcPath,

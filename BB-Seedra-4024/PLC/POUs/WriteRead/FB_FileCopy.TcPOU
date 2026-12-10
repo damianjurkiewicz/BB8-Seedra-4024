@@ -27,29 +27,33 @@ VAR
     RisingEdge           : R_TRIG;
     buffRead             : ARRAY[1..1000] OF BYTE;(* Buffer *)
     cbReadLength         : UDINT := 0;
+    bEOF                 : BOOL := FALSE;
 END_VAR]]></Declaration>
     <Implementation>
-      <ST><![CDATA[CASE Step OF
+      <ST><![CDATA[RisingEdge(CLK := bExecute);
+
+CASE Step OF
      0:     (* Idle state *)
           IF RisingEdge.Q THEN
                bBusy := TRUE;
-               bError:= FALSE;
-               nErrId:=0;
+               bError := FALSE;
+               nErrId := 0;
                Step := 1;
-               cbReadLength:=0;
-               hSrcFile:=0;
-               hDestFile:=0;
+               cbReadLength := 0;
+               bEOF := FALSE;
+               hSrcFile := 0;
+               hDestFile := 0;
           END_IF
 
      1:     (* Open source file *)
-          fbFileOpen( sNetId := sSrcNetId, sPathName := sSrcPathName,
+          fbFileOpen(bExecute := FALSE);
+          fbFileOpen(sNetId := sSrcNetId, sPathName := sSrcPathName,
                          nMode := FOPEN_MODEREAD OR FOPEN_MODEBINARY,
-                         ePath := PATH_GENERIC, tTimeout := tTimeOut, bExecute := TRUE );
+                         ePath := PATH_GENERIC, tTimeout := tTimeOut, bExecute := TRUE);
           Step := Step + 1;
      2:
-          fbFileOpen(); // ZMIANA: Wywołanie bloku bez zmiany flag, aby mógł pracować
+          fbFileOpen();
           IF NOT fbFileOpen.bBusy THEN
-               fbFileOpen(bExecute := FALSE); // ZMIANA: Gasimy Execute dopiero po zakończeniu
                IF fbFileOpen.bError THEN
                     nErrId := fbFileOpen.nErrId;
                     bError := TRUE;
@@ -58,17 +62,18 @@ END_VAR]]></Declaration>
                     hSrcFile := fbFileOpen.hFile;
                     Step := Step + 1;
                END_IF
+               fbFileOpen(bExecute := FALSE);
           END_IF
 
      3:     (* Open destination file *)
-          fbFileOpen( sNetId := sDestNetId, sPathName := sDestPathName,
+          fbFileOpen(bExecute := FALSE);
+          fbFileOpen(sNetId := sDestNetId, sPathName := sDestPathName,
                          nMode := FOPEN_MODEWRITE OR FOPEN_MODEBINARY,
-                         ePath := PATH_GENERIC, tTimeout := tTimeOut, bExecute := TRUE );
-          Step := Step+1;
+                         ePath := PATH_GENERIC, tTimeout := tTimeOut, bExecute := TRUE);
+          Step := Step + 1;
      4:
           fbFileOpen();
           IF NOT fbFileOpen.bBusy THEN
-               fbFileOpen(bExecute := FALSE);
                IF fbFileOpen.bError THEN
                     nErrId := fbFileOpen.nErrId;
                     bError := TRUE;
@@ -77,76 +82,87 @@ END_VAR]]></Declaration>
                     hDestFile := fbFileOpen.hFile;
                     Step := Step + 1;
                END_IF
+               fbFileOpen(bExecute := FALSE);
           END_IF
 
      5:     (* Read data from source file *)
           cbReadLength := 0;
-          fbFileRead( sNetId:=sSrcNetId, hFile:=hSrcFile,
-                         pReadBuff:= ADR(buffRead), cbReadLen:= SIZEOF(buffRead),
-                         bExecute:=TRUE, tTimeout:=tTimeOut );
+          bEOF := FALSE;
+          fbFileRead(bExecute := FALSE);
+          fbFileRead(sNetId := sSrcNetId, hFile := hSrcFile,
+                         pReadBuff := ADR(buffRead), cbReadLen := SIZEOF(buffRead),
+                         bExecute := TRUE, tTimeout := tTimeOut);
           Step := Step + 1;
      6:
           fbFileRead();
           IF NOT fbFileRead.bBusy THEN
-               fbFileRead(bExecute := FALSE);
                IF fbFileRead.bError THEN
                     nErrId := fbFileRead.nErrId;
                     bError := TRUE;
                     Step := 50;
                ELSE
                     cbReadLength := fbFileRead.cbRead;
-                    Step := Step + 1;
+                    bEOF := fbFileRead.bEOF;
+                    IF cbReadLength = 0 AND bEOF THEN
+                         Step := 50; (* Empty file or exact buffer-multiple EOF: nothing left to write *)
+                    ELSE
+                         Step := Step + 1;
+                    END_IF
                END_IF
+               fbFileRead(bExecute := FALSE);
           END_IF
 
      7:     (* Write data to destination file *)
-          fbFileWrite( sNetId:=sDestNetId, hFile:=hDestFile,
-                         pWriteBuff:= ADR(buffRead), cbWriteLen:= cbReadLength,
-                         bExecute:=TRUE, tTimeout:=tTimeOut );
+          fbFileWrite(bExecute := FALSE);
+          fbFileWrite(sNetId := sDestNetId, hFile := hDestFile,
+                         pWriteBuff := ADR(buffRead), cbWriteLen := cbReadLength,
+                         bExecute := TRUE, tTimeout := tTimeOut);
           Step := Step + 1;
      8:
           fbFileWrite();
           IF NOT fbFileWrite.bBusy THEN
-               fbFileWrite(bExecute := FALSE);
                IF fbFileWrite.bError THEN
                     nErrId := fbFileWrite.nErrId;
                     bError := TRUE;
                     Step := 50;
                ELSE
-                    IF fbFileRead.bEOF THEN (* Check if the EOF flag ist set *)
+                    IF bEOF THEN (* Check if the EOF flag was set on the last read *)
                          Step := 50;     (* Cleanup: close the destination and source files *)
                     ELSE
                          Step := 5; (* Repeat reading/writing *)
                     END_IF
                END_IF
+               fbFileWrite(bExecute := FALSE);
           END_IF
 
      30:     (* Close the destination file *)
-          fbFileClose( sNetId:=sDestNetId, hFile:=hDestFile, bExecute:=TRUE, tTimeout:=tTimeOut );
+          fbFileClose(bExecute := FALSE);
+          fbFileClose(sNetId := sDestNetId, hFile := hDestFile, bExecute := TRUE, tTimeout := tTimeOut);
           Step := Step + 1;
      31:
           fbFileClose();
           IF NOT fbFileClose.bBusy THEN
-               fbFileClose(bExecute := FALSE);
-               IF fbFileClose.bError THEN
+               IF fbFileClose.bError AND NOT bError THEN
                     nErrId := fbFileClose.nErrId;
                     bError := TRUE;
                END_IF
+               fbFileClose(bExecute := FALSE);
                Step := 50;
                hDestFile := 0;
           END_IF
 
      40: (* Close source file *)
-          fbFileClose( sNetId:=sSrcNetId, hFile:=hSrcFile, bExecute:=TRUE, tTimeout:=tTimeOut );
+          fbFileClose(bExecute := FALSE);
+          fbFileClose(sNetId := sSrcNetId, hFile := hSrcFile, bExecute := TRUE, tTimeout := tTimeOut);
           Step := Step + 1;
      41:
           fbFileClose();
           IF NOT fbFileClose.bBusy THEN
-               fbFileClose(bExecute := FALSE);
-               IF fbFileClose.bError THEN
+               IF fbFileClose.bError AND NOT bError THEN
                     nErrId := fbFileClose.nErrId;
                     bError := TRUE;
                END_IF
+               fbFileClose(bExecute := FALSE);
                Step := 50;
                hSrcFile := 0;
           END_IF

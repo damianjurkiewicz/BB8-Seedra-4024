@@ -28,6 +28,7 @@ CASE nBuildStep OF
         _Done := FALSE;
         _Error := FALSE;
         
+        fbFileCopy(bExecute := FALSE);
         fbFileCopy(
             sSrcPathName  := sUsbPath,
             sDestPathName := sPlcPath,
