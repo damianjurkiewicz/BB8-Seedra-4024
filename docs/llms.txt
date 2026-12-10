@@ -1,0 +1,197 @@
+# SPT Application Framework Documentation (Beckhoff TwinCAT 3 / V4)
+
+> Clean LLM-optimized Markdown mirror of the Beckhoff USA Community SPT-Libraries V4 documentation. Covers PackML/ISA-TR88 architecture, SPT Base Types, Components, Motion Control, Kinematic, NCI, XTS, XPlanar, Vision, Diagnostic, Event Logger, Utilities, and Training.
+
+Total pages: 128 | Indexed API symbols: 223
+
+## Quick Entry Points
+- [Documentation Index](llm-docs/INDEX.md): Categorized table of contents for all pages
+- [API Symbol Index](llm-docs/API_INDEX.md): Complete lookup table of Function Blocks, Interfaces, DUTs, Enums, and Functions
+
+## Getting_Started
+_Architecture overview, PackML/TR88 concepts, setup, design guide, and SPT Framework basics._
+
+- [V4 Release Notes](llm-docs/Getting_Started/V4Release.md): With the release of PackML V3 for TwinCAT 3.1.4026, the SPT Libraries have moved to V4.0 to support the new PackML standard.
+- [Setup](llm-docs/Getting_Started/setup.md): These libraries go hand-in-hand with the VFFS Demo PLC.
+- [Video Tutorials](llm-docs/Getting_Started/Videos.md): These Videos cover the creation, intent, choices and usage of the SPT Libraries:
+- [Design Guide](llm-docs/Getting_Started/DesignGuide.md): The ideal approach is to have program components that are standardized, easily transferred to different machines, flexible enough to be customized and modified, and re-usable so th...
+- [PackML Overview](llm-docs/Getting_Started/PackML Overview.md): According to the OMAC website - PackML is an automation standard developed by the OMAC and adopted by ISA as TR88.00.02 that makes it easier to transfer and retrieve consistent mac...
+- [SPT Framework](llm-docs/Getting_Started/SPT Framework.md): The SPT framework utilizes the PackML libraries in order to allow for a defined set of states in which the control code can be organized. A key element of developing machine contro...
+- [SPT Event Logger](llm-docs/Getting_Started/SPT Event Logger.md): The event logger is large topic that is comprised of many pieces. The documentation covers many situations that are not necessary to start using the event logger. The SPT Framework...
+- [What is PackML?](llm-docs/Getting_Started/Getting_Started.md): According to the OMAC website - PackML is an automation standard developed by the OMAC and adopted by ISA as TR88.00.02 that makes it easier to transfer and retrieve consistent mac...
+
+## References
+_External reference materials including PackML / ISA-TR88 standard overview._
+
+- [TR88 Standard](llm-docs/References/PackML.md): TR88.00.02 is an implmentation guide/techchnical report for implmenting ANSI/ISA 88 for discrete machine control. For full factory control ISA 95 (Enterprise Control System Integra...
+
+## V4 Release Notes
+_V4.0 requirements, new features, breaking changes from V3, library pinning, known issues, and samples._
+
+- [Requirements](llm-docs/V4 Release Notes/Requirements.md): SPT V4 requires the use of **TwinCAT 3.1.4026** and **PackML V3**
+- [New Features](llm-docs/V4 Release Notes/NewFeatures.md): PackML V3 provides the ability to change states from Held and/or Suspended without having to pass through the Execute state.
+- [Breaking Changes](llm-docs/V4 Release Notes/BreakingChanges.md): Naming optimizations were made to the PackML standard which will require changes to the PackML Modes, States, and Commands. The following changes were made:
+- [Pinning Libraries](llm-docs/V4 Release Notes/PinningLibraries.md): For those with both SPT V3 and V4 libraries installed, the SPT V4 libraries will be used by default. This is indicated by the * in the Library Manager. It is important to pin the l...
+- [Known Issues](llm-docs/V4 Release Notes/KnownIssues.md): The V_MachineModule has not been updated to include a button for the new Complete command.
+- [Samples](llm-docs/V4 Release Notes/Samples.md): V4 Samples are available in the V4 Samples repository.
+
+## SPT Training
+_Step-by-step training modules: conventions, PackML states/modes, control sources, alarms/events, and component design._
+
+- [Conventions](llm-docs/SPT Training/Conventions.md): On Screen components such as Menu items will be in Helvetica (for example File menu) TwinCAT code will be in sans-serif Lucida (for example VAR, END_VAR) when used in the text or a...
+- [Prerequisites and Resources](llm-docs/SPT Training/Prerequisites.md): Experience with TwinCAT XAE and XAR (4024 or 4026)
+- [Overview](llm-docs/SPT Training/Overview.md): The SPT Framework is a collection of libraries that facilitates the creation of standardized machine code and can be reused on future projects due to its modularity and flexibility...
+- [PackML Modes and States](llm-docs/SPT Training/PackMLModeAndStates.md): The PackML standard allows for 32 possible modes. Within the Tc3_PackML_V2 library there is a Global Constant named MaxUnitMode and declared as an integer with an Initial value of ...
+- [Modules, Submodules, and Components](llm-docs/SPT Training/ModulesSubmodulesAndComponents.md): The idea of the modules is to logically separate the parts of the machine into controllable pieces based on their mechanical and functional dependencies. The hierarchy used helps t...
+- [Starting a new Repository](llm-docs/SPT Training/StartingNewRepo.md): The repository is a location to store files and information about those files, including a history of the changes made. We use GitHub for our examples and SPT Libraries because it ...
+- [SPT Libraries](llm-docs/SPT Training/SPT_Libraries.md): The SPT Libraries are stored publicly on github.com^[1]. This allows everyone easy access to the latest releases and a central location for everyone to access the libraries, docume...
+- [SPT Library Parameters](llm-docs/SPT Training/LibraryParams.md): Parameters are a special type of Constant Global Variable, but can be changed in the library. Parameters are used to set the various array sizes and properties which need to be fix...
+- [Initialize and CyclicLogic](llm-docs/SPT Training/InitializeAndCyclicLogic.md): The Initialize() and CyclicLogic() methods are used by both the FB_PackML_BaseModule and the FB_ComponentBase. These are extended to create Machine Modules, Equipment Modules, and ...
+- [Machine Code Progression](llm-docs/SPT Training/MachineCodeProgression.md): There are several different ways to plan your machine code. The following is just one option that has evolved over time as it has been applied to several different projects across ...
+- [Guide](llm-docs/SPT Training/Components/ComponentGuide.md): Please see the Guide to write a Component in the Components section.
+- [Overview](llm-docs/SPT Training/Components/TypesOfComponents.md): There are several types of components that can be created. The following are the types of components that can be created in SPT:
+- [Self-Contained](llm-docs/SPT Training/Components/SelfContained.md): These are components that are created from scratch, with no preexisting code other than the FB_ComponentBase. They can be a simple component for a single output, or a more complex ...
+- [Extending an Existing Component](llm-docs/SPT Training/Components/ExtendingExisting.md): Now that we have a working component, we will use it to build another component. With 2 solenoids we can build a cylinder. We do have the choice of building a complex component tha...
+- [Wrapping an Existing Function Block](llm-docs/SPT Training/Components/WrappingFB.md): Wrapping an Existing Function Block
+- [Wrapping a Library](llm-docs/SPT Training/Components/WrappingLibrary.md): Wrapping a Library
+- [Overview](llm-docs/SPT Training/Components/SOLIDOverview.md): By adhering to the SOLID principles, you can create components that are easier to maintain, test, and extend, ultimately leading to a more robust and flexible system. The idea of S...
+- [Examples](llm-docs/SPT Training/Components/SOLIDExamples.md): The following examples demonstrate the application of SOLID principles in creating reusable components. Each example focuses on a specific component type, illustrating how to imple...
+- [Digital Output](llm-docs/SPT Training/Components/Examples/DigitalOutput.md): A simple Digital Output component can be created using the SOLID principles outlined in the SOLID Overview document. This example will demonstrate how to create a reusable Digital ...
+- [Solenoid Bank](llm-docs/SPT Training/Components/Examples/SolenoidBank.md): A solenoid bank will often be used in industrial automation to control multiple pneumatic actuators. Some vendors provide a single word as the output for controlling multiple solen...
+- [Digital Input](llm-docs/SPT Training/Components/Examples/DigitalInput.md): A simple Digital Input component can be created using the SOLID principles outlined in the SOLID Overview document. This example will demonstrate how to create a reusable Digital I...
+- [Single Output](llm-docs/SPT Training/Components/Examples/CylinderSingleOutput.md): A cylinder component can be created using the SOLID principles outlined in the SOLID Overview document. This example will demonstrate how to create a reusable Cylinder component th...
+- [Dual Output](llm-docs/SPT Training/Components/Examples/CylinderDualOutput.md): We can modify the Cylinder component to use two digital outputs for controlling a double-acting pneumatic cylinder. This example will demonstrate how to create a reusable Cylinder ...
+- [Dual Output with Sensor Feedback](llm-docs/SPT Training/Components/Examples/CylinderDualOutputWithFeedback.md): In order to add sensor feedback to the CylinderDualOutput component, we could modify the existing interface to include sensor inputs for position feedback. This would allow us to v...
+- [Overview](llm-docs/SPT Training/ControlSource.md): A Control Source provides a way to connect an external controller to a specific FB_PackML_BaseModule, this could be the Machine Module or any Equipment module. The external compone...
+- [Trace Messages](llm-docs/SPT Training/Alarms/TraceMessages.md): Trace messages can be used to log messages to the Output window. Any Function Block that inherits from the FB_BaseFB in the SPT Base Types library will be able to use the Trace() m...
+- [Event Logger](llm-docs/SPT Training/Alarms/EventLogger.md): The framework uses the Event Logger for its Alarms. While this provides a great deal of flexibility, it also provides some complexity. At a minimum there are 2 separate parts of th...
+- [Simple Alarms](llm-docs/SPT Training/Alarms/SimpleAlarms.md): Alarms require a tmc file that contains generic information and configuration about the Event Class, along with PLC code to assign an Alarm function block to an Event Class, and th...
+- [Component Alarms](llm-docs/SPT Training/Alarms/ComponentAlarms.md): This section will build upon the information covered in the Simple Alarms above; however, we will now implement alarms at the component level within the SPT Framework. If you did n...
+- [Monitoring Alarms](llm-docs/SPT Training/Alarms/MonitoringAlarms.md): This section is a continuation of the principles covered in SPT Framework Alarms section above.
+- [Resetting Alarms](llm-docs/SPT Training/Alarms/ResettingAlarms.md): If there are no Components of the Machine then we can clear the Machine Alarms and let the SUPER^.Clearing() handle the rest. But if the Machine Module has one or more components t...
+- [Safety Monitoring](llm-docs/SPT Training/SafetyMonitoring.md): Safety hardware, along with TwinSAFE Groups and Function Blocks, can be monitored through their available State and Diag variables. The SPT Diagnostic library provides the necessar...
+- [Sample Code](llm-docs/SPT Training/SampleCode.md): SPT VM Axis: Displays how an axis in one EM can be coupled to an axis in another EM.
+- [AlarmsAndEvents](llm-docs/SPT Training/Alarms/AlarmsAndEvents.md): AlarmsAndEvents
+- [PackMLStateMachine](llm-docs/SPT Training/PackMLStateMachine.md): Calling the state methods Using SequenceState and DesendentSequenceState
+- [Project settings](llm-docs/SPT Training/StartingNewTwinCATProject.md): Project settings
+- [Samples](llm-docs/SPT Training/samples.md): https://github.com/im-luka/markdown-cheatsheet
+
+## SPT_Base_Types
+_Core framework base classes and interfaces (FB_BaseFB, FB_CyclicFB, FB_ComponentBase, FB_PackML_BaseModule, alarms, PackML tags)._
+
+- [Overview](llm-docs/SPT_Base_Types/index.md): Throughout the framework libraries a common pattern is used for initialization routines and how they are called.
+- [Interfaces](llm-docs/SPT_Base_Types/interfaces.md): Defines the most basic functionality of any function block used within the framework
+- [Function Blocks](llm-docs/SPT_Base_Types/functionblocks.md): (abstract, implements I_BaseFB)
+- [Data Types](llm-docs/SPT_Base_Types/duts.md): Data Types
+- [Globals/Parameters](llm-docs/SPT_Base_Types/globals.md): Globals/Parameters
+- [Changelog](llm-docs/SPT_Base_Types/changelog.md): - Changed of Data Type to address warning for Implicit conversion in FB_NextAvailablePackMLCommands.GetCommands
+
+## SPT_Components
+_Standard machine components: cylinders, sensors, solenoid banks, Modbus RTU, motion control, and vision components._
+
+- [Overview](llm-docs/SPT_Components/index.md): Collection of function blocks implementing I_ComponentBase. All components follow the pattern laid out in HMI DUT Pattern.
+- [Cylinders](llm-docs/SPT_Components/cylinders.md): Defines basic required functionality of all cylinders.
+- [MODBUS-RTU](llm-docs/SPT_Components/modbusrtu.md): Contains required function blocks and logic to implement a Modbus-RTU master. Single and multi-drop configurations are supported.
+- [Motion Control](llm-docs/SPT_Components/motioncontrol.md): Wrapper function block adding I_ComponentBase properties and methods to FB_BasicAxis. All motion method calls have the same signature as FB_BasicAxis.
+- [PackML Event](llm-docs/SPT_Components/PackMLEvent.md): This function block is used as a component usually at the machine level. This component will listen to the TcEvents and add them to the Pack ML Admin tags as needed.
+- [Sensors](llm-docs/SPT_Components/sensors.md): 1FUNCTION_BLOCK FB_DigitalSensor EXTENDS FB_ComponentBase IMPLEMENTS I_DigitalSensorBase Basic digital input processor for digital signals. Includes locally-defined HardwareInput A...
+- [FB_SolenoidBankBase](llm-docs/SPT_Components/examples/solenoidbankbase.md): This function block will allow you to use a network and any number of cylinders to write to the memory as needed. In this sample, we will use a Festo CPX-FB38 64Byte. This module f...
+- [Guide to write a Component](llm-docs/SPT_Components/ComponentGuide.md): It is necessary to be familiar with the Design Guide of the SPT Framework.
+- [Changelog](llm-docs/SPT_Components/changelog.md): - NC superimposed moves
+- [VisionBlob](llm-docs/SPT_Components/Vision/VisionBlob.md): VisionBlob
+- [VisionConcept](llm-docs/SPT_Components/Vision/VisionConcept.md): This is the documentation on the SPT Vision Library objects.
+- [VisionDetection](llm-docs/SPT_Components/Vision/VisionDetection.md): The concept is that this FB and its methods will use the base class to take a picture and the process it and return elements that fit the processing with the following Results as a...
+- [VisionPLC](llm-docs/SPT_Components/Vision/VisionPLC.md): The PLC Camera Base handles the PLC to Camera interaction. By separating the PLC task and Vision task, the PLC task is allowed to run at a faster clock cycle than the Vision task s...
+- [VisionPlayback](llm-docs/SPT_Components/Vision/VisionPlayback.md): This is a function block to add the feature of buffering the images from a vision system and then stitch them together to create a video. In order to do this, the PLC will communic...
+- [Vision Task](llm-docs/SPT_Components/Vision/VisionTask.md): The design is to have a Vision Base object that can have all things needed to setup and run a camera and take a picture. Then the extended classes would be implement the ProcessIma...
+
+## SPT_Vision
+_TwinCAT Vision concept, PLC task, vision task, blob processing, detection, and playback._
+
+- [Overview](llm-docs/SPT_Vision/VisionConcept.md): This is the documentation on the SPT Vision Library objects.
+- [Vision Task](llm-docs/SPT_Vision/VisionTask.md): The design is to have a Vision Base object that can have all things needed to setup and run a camera and take a picture. Then the extended classes would be implement the ProcessIma...
+- [PLC Task](llm-docs/SPT_Vision/VisionPLC.md): The PLC Camera Base handles the PLC to Camera interaction. By separating the PLC task and Vision task, the PLC task is allowed to run at a faster clock cycle than the Vision task s...
+- [Overview](llm-docs/SPT_Vision/VisionDetection.md): The concept is that this FB and its methods will use the base class to take a picture and the process it and return elements that fit the processing with the following Results as a...
+- [Vison Processing Blob](llm-docs/SPT_Vision/VisionBlob.md): Vison Processing Blob
+- [Overview](llm-docs/SPT_Vision/VisionPlayback.md): This is a function block to add the feature of buffering the images from a vision system and then stitch them together to create a video. In order to do this, the PLC will communic...
+- [Changelog](llm-docs/SPT_Vision/changelog.md): - Using TwinCAT 3.1.4026
+
+## SPT_Event_Logger
+_TwinCAT Event Logger wrapper functions and integration._
+
+- [Overview](llm-docs/SPT_Event_Logger/index.md): Contain helper functions for interacting with the Tc3_EventLogger library.
+- [Functions](llm-docs/SPT_Event_Logger/functions.md): Clears any events within Alarms that may have been raised.
+- [Changelog](llm-docs/SPT_Event_Logger/changelog.md): - Events Function Block
+
+## SPT_Kinematic
+_Kinematic transformations and coordinated motion components._
+
+- [Overview](llm-docs/SPT_Kinematic/index.md): Integration of Beckhoff Kinematic Transformation TF511x into SPT-Framework.
+- [Quickstart](llm-docs/SPT_Kinematic/quickstart.md): This manual requires a basic understanding of the SPT-Library functions. To utilize the SPT_Kinematic library, the Beckhoff Advanced Motion Package needs to be installed. The packa...
+- [Example Code](llm-docs/SPT_Kinematic/exampleCode.md): E.g. Scara or Delta. Can be used for Kinematics up to DOF=4.
+- [Interfaces](llm-docs/SPT_Kinematic/interfaces.md): Interface to access connection to ACS and MCS Axis Objects.
+- [Function Blocks](llm-docs/SPT_Kinematic/functionblocks.md): (implements I_KinematicAxisRef)
+- [Data Types](llm-docs/SPT_Kinematic/duts.md): Advanced Motion Pack Space Point incl. required parameter for move. This struct can be used to create Machine Point Management System (e.g. Teaching).
+- [Globals/Parameters](llm-docs/SPT_Kinematic/globals.md): Globals/Parameters
+- [Changelog](llm-docs/SPT_Kinematic/changelog.md): - Using TwinCAT 3.1.4026
+
+## SPT_MotionControl
+_Single-axis and multi-axis motion control components, DUTs, interfaces, and parameters._
+
+- [Overview](llm-docs/SPT_MotionControl/index.md): General-purpose NC axis wrapper function blocks. This function block can be used without any PackML-related functions and does not by itself implement any of the component model in...
+- [Interfaces](llm-docs/SPT_MotionControl/interfaces.md): (extends I_CyclicFB)
+- [Function Blocks](llm-docs/SPT_MotionControl/functionblocks.md): (extends FB_CyclicFB, implements I_BasicAxis)
+- [Data Types](llm-docs/SPT_MotionControl/duts.md): When StartSync() is called, a modulo move will be performed to position the slave according to the selected cam table. ST_CamParameters.SyncMode specifies how this move should be e...
+- [Globals/Parameters](llm-docs/SPT_MotionControl/globals.md): Globals/Parameters
+- [Changelog](llm-docs/SPT_MotionControl/changelog.md): - FB_HomeRoutine_AbsHoming
+
+## SPT_Utilities
+_Utility function blocks, helper functions, interfaces, and data types._
+
+- [Overview](llm-docs/SPT_Utilities/index.md): Miscellaneous functions and function blocks for a variety of common tasks.
+- [Interfaces](llm-docs/SPT_Utilities/interfaces.md): Defines basic required functionality trace listener function blocks
+- [Function Blocks](llm-docs/SPT_Utilities/functionblocks.md): Adds Entry to the buffer. Returns TRUE on success, FALSE if buffer is full.
+- [Functions](llm-docs/SPT_Utilities/functions.md): Generic analog scaling function
+- [Data Types](llm-docs/SPT_Utilities/duts.md): Data Types
+- [Changelog](llm-docs/SPT_Utilities/changelog.md): - FB_Component_JsonFileHandler: changed internal datatype that was creating a warning message when compiling
+
+## SPT_NCI
+_Numerical Control Interpolation (NCI) components, interfaces, and data types._
+
+- [Overview](llm-docs/SPT_NCI/index.md): Component to use functionalities of Beckhoff NCI TF5100 within the SPT Framework.
+- [Interfaces](llm-docs/SPT_NCI/interfaces.md): Connection to Nci Channel, access to Channel IO via this interface.
+- [Function Blocks](llm-docs/SPT_NCI/functionblocks.md): (extends FB_ComponentBase, implements I_NciChannel and I_NciBase)
+- [Data Types](llm-docs/SPT_NCI/duts.md): Data Types
+- [Changelog](llm-docs/SPT_NCI/changelog.md): - Using TwinCAT 3.1.4026
+
+## SPT_Diagnostic
+_Hardware and EtherCAT diagnostic function blocks, interfaces, and data types._
+
+- [Overview](llm-docs/SPT_Diagnostic/index.md): This collection of Function Blocks targets the evaluation of the TwinCat Systems which provide extended Diagnostic information.
+- [Interfaces](llm-docs/SPT_Diagnostic/interfaces.md): (extends I_CyclicFB)
+- [Function Blocks](llm-docs/SPT_Diagnostic/functionblocks.md): (extends FB_ComponentBase, implements I_SafetyBase, I_SafetySimulation)
+- [Data Types](llm-docs/SPT_Diagnostic/duts.md): Data Types
+- [Changelog Diagnostic](llm-docs/SPT_Diagnostic/changelog_diagnostic.md): - Using TwinCAT 3.1.4026
+- [Changelog EtherCAT](llm-docs/SPT_Diagnostic/changelog_ethercat.md): - Replaced EC_MAX_SLAVES with Parameter_EtherCATMaster.EC_MAX_SLAVES
+
+## SPT_XPlanar
+_Beckhoff XPlanar planar motor system components, interfaces, and globals._
+
+- [Changelog](llm-docs/SPT_XPlanar/changelog.md): - Movers queuing in stations
+- [Function Blocks](llm-docs/SPT_XPlanar/functionblocks.md): (extends FB_ComponentBase) Function block that allows for an implementation of and XPlanar system as a component of a Machine.
+- [Interface Properties (ip)](llm-docs/SPT_XPlanar/globals.md): Arrays of Mover, Track Segment, and Station interfaces for use within the application.
+- [Overview](llm-docs/SPT_XPlanar/index.md): A modular XPlanar control component function block with minimal overhead built on the XPlanar Standard and XPlanar Utility libraries that can easily scale to custom and/or larger p...
+- [Interfaces](llm-docs/SPT_XPlanar/interfaces.md): Defines required functionality for an XPlanar mover.
+
+## SPT_XTS
+_Beckhoff XTS eXtended Transport System components (XPU, movers, stations), DUTs, quickstart, and examples._
+
+- [Changelog](llm-docs/SPT_XTS/changelog.md): - Track management functionality
+- [DUTs](llm-docs/SPT_XTS/duts.md): DUTs
+- [Example Stations](llm-docs/SPT_XTS/examplestations.md): While XTS is constantly being used in more complex and interesting ways, many applications are relatively basic: a closed loop with various "stations" along the track where movers ...
+- [Function Blocks](llm-docs/SPT_XTS/functionblocks.md): (FINAL, extends FB_ComponentBase, implements I_XTS_Xpu)
+- [Globals/Parameters](llm-docs/SPT_XTS/globals.md): Globals/Parameters
+- [Overview](llm-docs/SPT_XTS/index.md): The XPU component serves as a wrapper to functions and classes provided by the Tc3_XTS_Utility library.
+- [Interfaces](llm-docs/SPT_XTS/interfaces.md): Application Stations are the function blocks that hold the actual logic of a machine station. They are responsible for positioning movers and performing any other operations on the...
+- [QuickStart](llm-docs/SPT_XTS/quickstart.md): This process can take a few different paths, but the end goal is to have the XTS system laid out in your TwinCAT project. This layout should include:
+- [GetMovers()](llm-docs/SPT_XTS/stationprogrammingnotes.md): InfoStations (internal to XPU component) are responsible for delivering to the Application Station a buffer of interface pointers which the Application Station then uses to command...

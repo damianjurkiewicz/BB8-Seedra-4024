@@ -1,0 +1,120 @@
+---
+name: tc-dev-loop
+description: Load this skill when working in a TwinCAT 3.1.4024.x PLC project (IEC 61131-3 ST in .TcPOU/.TcIO/.TcDUT/.TcGVL XML files) that ships the generic dev-loop tools in tools/ with a .tcdevloop.json config at the repo root. It covers the mandatory guard -> fastbuild -> full-run workflow, .Tc* file-integrity rules, task discovery, ADS symbol access, tsproj link restore, the no-short-circuit interface rule, and crash triage. If the repo has no tools/ yet, copy the tools/ directory from any repo that has it plus the config template (tcdevloop.template.json in this skill dir).
+---
+
+# TwinCAT 4024 dev-loop skill
+
+For TwinCAT 3.1 Build 4024.x projects where the repo contains `tools/`
+(`tc_common.py`, `tc_guard.py`, `tc_links.py`, `tc_tasks.py`, `tc_ads.py`,
+`tc_run.py`, `tc_postbuild.py`, `tc_fastbuild.ps1`, `tc_register.py`,
+`get_pagefaults.ps1`) and a `.tcdevloop.json` at the repo root.
+The tools are generic: every project-specific value (paths, base ref,
+runner task/net-id/timeout, ADS symbols, devOnly flag) lives in
+`.tcdevloop.json`. Without it the tools auto-detect solution/tsproj/plcproj.
+
+## 1. Daily loop (mandatory order)
+
+1. Edit code — ST only inside `<![CDATA[ ... ]]>` of `.Tc*` files.
+2. New `.Tc*` file? Generate it with the twincat-validator MCP
+   `generate_skeleton` (valid XML + fresh GUIDs), then
+   `python tools/tc_register.py <file.TcPOU> [...]` to add it to the
+   `.plcproj`, then continue at step 3.
+3. Before ANY build: `python tools/tc_guard.py check` — must print PASS
+   (`--fix` repairs BOM/CRLF).
+4. Inner loop while coding: `python tools/tc_run.py --fast`
+   (~20 s compile-only via `tc_fastbuild.ps1`; exit 1 = build errors).
+5. Before commit: `python tools/tc_run.py -u 2`
+   = guard + links + full `LaunchTcUnit.bat -t <test-task> -a <netId> -u 2`
+   + postbuild. The test task is auto-discovered
+   (`python tools/tc_tasks.py test-task`) — NEVER hardcode a task name.
+   Gate: runner exit 0 AND postbuild PASS (0 compiler errors, 0 crash
+   markers, xUnit failures="0", no page faults).
+6. After ANY runner/XAE activation: `git status`, then
+   `python tools/tc_links.py` (restores tsproj `<Link>` mappings that XAE
+   strips; source of truth = committed HEAD tsproj filtered by symbols
+   present in the current PLC.tmc), then `python tools/tc_guard.py clean`.
+
+If the tsproj declares a safety task and `.tcdevloop.json` has
+`target.devOnly != true`, `tc_run.py` REFUSES the full runner run
+(the runner disables all other tasks) — use `--fast` on real targets.
+
+## 2. .Tc* file-integrity rules (enforced by tc_guard.py)
+
+- New files: ALWAYS `generate_skeleton` (never freehand full XML), then
+  `tc_register.py`, never touch existing `Id="{...}"` GUID lines.
+- Format: UTF-8 BOM, CRLF, valid XML, ends with `</TcPlcObject>`,
+  every `Id="{...}"` matches
+  `\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\}`.
+  A truncated file or bad GUID is rejected SILENTLY -> "Unknown type"
+  cascade / dropped interface. Hours of debugging, hence the guard.
+- `.TcIO`: unqualified type names; interface methods must NOT return
+  interface types in 4024.65 (compiler NullRef) — use get-only properties.
+- Forbidden in application logic: `POINTER TO`, `ADR()`, `^` dereference,
+  `REFERENCE TO` (`REF=`) (`THIS^`/`SUPER^` allowed). DI via `I_...`
+  interfaces only.
+
+## 3. Interface null-guard rule (crash prevention)
+
+TwinCAT does NOT short-circuit `AND`/`OR`:
+`IF ip <> 0 AND ip.Method() THEN` calls the method even when `ip = 0`
+-> PLC page fault 0xc0000005. ALWAYS:
+
+```st
+IF ipDependency <> 0 THEN
+    x := ipDependency.Method();
+END_IF
+```
+
+## 4. Runtime diagnostics
+
+- Test task / all tasks: `python tools/tc_tasks.py list` /
+  `test-task [--verify]`.
+- Live PLC symbols (retain survives activations):
+  `python tools/tc_ads.py state`, `read <alias|MAIN....>`,
+  `write <alias> <value> [--type BOOL|UDINT|...]`.
+  Aliases and types: `.tcdevloop.json -> ads.symbols / ads.types`.
+- Page faults: `powershell -File tools/get_pagefaults.ps1 -Minutes 15`
+  (event log, TcSysSrv ID 20000; constant offset across builds = same site).
+- Component-registration bisection hook (if the project has it):
+  `tc_ads.py write registerMask <bits>` before a run.
+- PLC crash? FIRST baseline against the base ref (`baseRef` in config) —
+  most "crashes in my code" were environment/config issues.
+
+## 5. Git workflow
+
+- Branch first: `git checkout -b ai/<short-name>`; never commit to main.
+- Chained branch names: extending a not-yet-merged `ai/X` -> `ai/X-Y` (never a
+  sibling `ai/Y`); max 3 segments, then rebase/squash onto the base branch.
+  Forbidden: `branch2`, `-fix`, `-final`, `-v2`, `tmp-*`. Stacked PRs:
+  `ai/X-Y` -> PR targets `ai/X`; `ai/X` -> PR targets `main`.
+- Before `git add -A`: `python tools/tc_guard.py clean`; never stage
+  `_CompileInfo`, `_Boot`, `*.bak`, `*.tpzip`, xUnit XML, `tcunit-*.log`.
+- Commit footer (always):
+
+  ```
+  Generated by Mistral Vibe.
+  Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
+  ```
+
+- Push + PR (`gh pr create --body-file <file>` — never `--body "..."`
+  with backticks, bash executes them).
+
+## 6. Environment gotchas (Windows + this sandbox)
+
+- Native python needs `C:/...` paths inside code (`/c/...` fails there).
+- `write_file` strips the UTF-8 BOM — re-add for `.Tc*` (`tc_guard --fix`).
+- Never `open(path,'wb')` before the full new content is computed (late
+  exception truncates the file to 0 bytes).
+- git-for-Windows can segfault (0xC0000005) when `git show` runs in bash
+  loops — use Python `subprocess` for git extraction.
+- Read large `.plcproj`/`.tsproj` via Python, not `read_file` (truncates).
+- Always `-u 2` for the runner, never `-u 5`.
+- NEVER taskkill `TcXaeShell.exe` while a build is running — an orphaned build
+  lock wedges TcSysSrv (builds/activation/restart hang; the runner exits 17 at
+  "remote manager" step). Give fastbuild enough timeout and let it finish.
+  Recovery: restart the TwinCAT system (tray icon, services.msc as admin, or
+  reboot). On runner failure read `tcunit-auto.log.last` (plain log is cleaned).
+- twincat-validator strict mode false-positives on inherited/library
+  members — the quality gate is `tc_guard.py` diff vs base, plus
+  `process_twincat_single` only for OOP policy on new files.

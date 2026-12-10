@@ -156,6 +156,10 @@ artifacts/
 *.nuget.props
 *.nuget.targets
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
 
 ##Seedra/SeedraPLC/_Libraries/beckhoff automation llc/base types/3.0.0/
 

@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "twincat-validator": {
+      "command": "twincat-validator-mcp",
+      "args": []
+    },
+    "beckhoff-infosys": {
+      "url": "https://twincat-infosys-mcp.cristiancivera.com/"
+    },
+    "spt-docs": {
+      "command": "python",
+      "args": [
+        "docs/mcp_server/server.py"
+      ]
+    },
+    "tc-project": {
+      "command": "python",
+      "args": [
+        "tools/tc_project_mcp.py"
+      ]
+    }
+  }
+}

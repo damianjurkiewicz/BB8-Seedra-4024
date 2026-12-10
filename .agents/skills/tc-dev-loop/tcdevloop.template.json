@@ -1,0 +1,32 @@
+{
+  "comment": "Per-project config for the generic tools in tools/. Copy to the repo root as .tcdevloop.json and adjust. The tools auto-detect most paths when this file is absent; this file wins when present.",
+  "solution": "Path/To/Solution.sln",
+  "tsproj": "Path/To/System.tsproj",
+  "plcDir": "Path/To/PLC",
+  "plcproj": "Path/To/PLC/PLC.plcproj",
+  "tmc": "Path/To/PLC/PLC.tmc",
+  "xunit": "Path/To/TcUnit_xUnit_results.xml",
+  "baseRef": "main",
+  "testProgram": "TESTS",
+  "runner": {
+    "task": null,
+    "amsNetId": "127.0.0.1.1.1",
+    "timeoutMin": 2
+  },
+  "target": {
+    "devOnly": true,
+    "comment": "true only on dev/simulation PCs: allows the full runner run even when the tsproj has a safety task (the runner disables all other tasks). false on real targets."
+  },
+  "ads": {
+    "netId": "127.0.0.1.1.1",
+    "port": 851,
+    "types": {
+      "exampleBool": "BOOL",
+      "exampleCounter": "UDINT"
+    },
+    "symbols": {
+      "exampleBool": "MAIN.MyProgram.MyFb._bMyFlag",
+      "exampleCounter": "MAIN.MyProgram.MyFb._uMyCounter"
+    }
+  }
+}

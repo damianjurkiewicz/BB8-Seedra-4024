@@ -1,0 +1,125 @@
+{
+  "comment": "Per-project config for the generic tools in tools/. The tools auto-detect most paths when this file is absent; this file wins when present.",
+  "solution": "BB-Seedra-4024/BB-Seedra-4024.sln",
+  "tsproj": "BB-Seedra-4024/BB-Seedra-4024.tsproj",
+  "plcDir": "BB-Seedra-4024/PLC",
+  "plcproj": "BB-Seedra-4024/PLC/PLC.plcproj",
+  "tmc": "BB-Seedra-4024/PLC/PLC.tmc",
+  "baseRef": "origin/main",
+  "testProgram": "TESTS",
+  "xunit": "BB-Seedra-4024/TcUnit_xUnit_results.xml",
+  "runner": {
+    "task": null,
+    "amsNetId": "127.0.0.1.1.1",
+    "timeoutMin": 2
+  },
+  "target": {
+    "devOnly": true,
+    "comment": "Full runner disables all tasks except the test task. True only for dev/simulation targets (PC). Never run full pipeline on a target with an active safety task unless you know what you are doing."
+  },
+  "targetModes": {
+    "ioDeviceName": "Device 3 (EtherCAT)",
+    "safetyTaskName": "SafetyTask",
+    "pc": {
+      "targetNetId": "127.0.0.1.1.1",
+      "target64Bit": true,
+      "ioDeviceDisabled": true,
+      "safetyTaskDisabled": true,
+      "safetyTaskAutoStart": false,
+      "startTargetVisu": false,
+      "testsEnabled": true,
+      "devOnly": true
+    },
+    "plc": {
+      "targetNetId": null,
+      "target64Bit": null,
+      "ioDeviceDisabled": false,
+      "safetyTaskDisabled": false,
+      "safetyTaskAutoStart": true,
+      "startTargetVisu": true,
+      "testsEnabled": false,
+      "devOnly": false
+    }
+  },
+  "simulation": {
+    "linkPath": "C:\\Users\\Public\\SeedraSim",
+    "repoDir": "simulation"
+  },
+  "ads": {
+    "netId": "127.0.0.1.1.1",
+    "port": 851,
+    "types": {
+      "simMode": "BOOL",
+      "scenarioId": "UDINT",
+      "machineState": "INT",
+      "gantryInit": "BOOL",
+      "registerMask": "UDINT",
+      "commandState": "DINT",
+      "stopButton": "BOOL",
+      "programId": "INT",
+      "sourceMode": "INT",
+      "debugLogEnabled": "BOOL",
+      "debugSpamDetected": "BOOL",
+      "debugTotalCount": "UDINT",
+      "debugSuppressedCount": "UDINT",
+      "debugRingCount": "INT",
+      "debugRingWriteIndex": "INT",
+      "eventSpamDetected": "BOOL",
+      "eventTotalCount": "UDINT",
+      "eventSuppressedCount": "UDINT",
+      "eventQueueOverflow": "UDINT",
+      "eventHistoryCount": "INT"
+    },
+    "symbols": {
+      "simMode": "MAIN.Seedra.ConfigManager._bSimulationMode",
+      "scenarioId": "MAIN.Seedra.ConfigManager._uSimulationScenarioId",
+      "machineState": "MAIN.Seedra._CurrentState",
+      "gantryInit": "MAIN.Seedra.GantryXYZ._InitComplete",
+      "registerMask": "MAIN.Seedra.GantryXYZ._uRegisterMask",
+      "commandState": "MAIN.Seedra.PackMLBaseModule_HMI.Command.State",
+      "stopButton": "MAIN.Seedra.Machine_HMI.Command.Stop",
+      "programId": "MAIN.Seedra.RecipeView_HMI.iSelectedRecipeIndex",
+      "sourceMode": "MAIN.Seedra.RecipeView_HMI.eSourceMode",
+      "debugLogEnabled": "MAIN.Seedra.fbDebugLogger.bDebugLogEnabled",
+      "debugSpamDetected": "MAIN.Seedra.fbDebugLogger.stDiagnostics.bSpamDetected",
+      "debugTotalCount": "MAIN.Seedra.fbDebugLogger.stDiagnostics.nTotalCount",
+      "debugSuppressedCount": "MAIN.Seedra.fbDebugLogger.stDiagnostics.nSuppressedCount",
+      "debugRingCount": "MAIN.Seedra.fbDebugLogger.nRingCount",
+      "debugRingWriteIndex": "MAIN.Seedra.fbDebugLogger.nRingWriteIndex",
+      "eventSpamDetected": "MAIN.Seedra.fbMessageListener.stDiagnostics.bSpamDetected",
+      "eventTotalCount": "MAIN.Seedra.fbMessageListener.stDiagnostics.nTotalCount",
+      "eventSuppressedCount": "MAIN.Seedra.fbMessageListener.stDiagnostics.nSuppressedCount",
+      "eventQueueOverflow": "MAIN.Seedra.fbMessageListener.nQueueOverflowCount",
+      "eventHistoryCount": "MAIN.Seedra.fbMessageListener.nHistoryCount"
+    }
+  },
+  "logging": {
+    "debugLogger": "MAIN.Seedra.fbDebugLogger",
+    "debugRingSize": 32,
+    "eventListener": "MAIN.Seedra.fbMessageListener",
+    "eventHistorySize": 500,
+    "maxDebugSuppressed": 0,
+    "maxEventSuppressed": 0,
+    "maxEventQueueOverflow": 0
+  },
+  "plcAudit": {
+    "baselineRef": "277c115",
+    "safetyDir": "BB-Seedra-4024/SAFETY",
+    "mainPou": "BB-Seedra-4024/PLC/POUs/MAIN.TcPOU",
+    "simModeDefault": {
+      "file": "BB-Seedra-4024/PLC/POUs/WriteRead/FB_PersistentDataManager.TcPOU",
+      "variable": "_bSimulationMode",
+      "expected": "FALSE"
+    },
+    "linkRemaps": {
+      "MAIN.Seedra.GantryXYZ.AxisX.": "MAIN.Seedra.SimulationFactory.AxisX_Real.",
+      "MAIN.Seedra.GantryXYZ.AxisY.": "MAIN.Seedra.SimulationFactory.AxisY_Real.",
+      "MAIN.Seedra.GantryXYZ.AxisZ.": "MAIN.Seedra.SimulationFactory.AxisZ_Real.",
+      "MAIN.Seedra.GantryXYZ.AxisQ.": "MAIN.Seedra.SimulationFactory.AxisQ_Real.",
+      "MAIN.Seedra.GantryXYZ.NciChannel.": "MAIN.Seedra.SimulationFactory.NciChannel_Real.",
+      "MAIN.Seedra.GantryXYZ.NciChannelTangential.": "MAIN.Seedra.SimulationFactory.NciChannelTangential_Real.",
+      "MAIN.Seedra.GantryXYZ.CylinderCuttingX.": "MAIN.Seedra.SimulationFactory.CylinderCuttingX_Real.",
+      "MAIN.Seedra.GantryXYZ.CylinderCuttingY.": "MAIN.Seedra.SimulationFactory.CylinderCuttingY_Real."
+    }
+  }
+}
